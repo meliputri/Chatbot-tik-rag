@@ -1,0 +1,489 @@
+{
+  "name": "RAG-Meli Putri Yani",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1Voj3QyQgrXimqkUHwvGros6GB8gyDUwj",
+          "mode": "list",
+          "cachedResultName": "RAG-DOC",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1Voj3QyQgrXimqkUHwvGros6GB8gyDUwj"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        400,
+        64
+      ],
+      "id": "bc159871-4690-48a9-ba04-b54456e960a7",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "JR0HgpOr0w1cBJrt",
+          "name": "Google Drive Meli"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fdb7d764-d5d4-464c-afe4-35fa68c5d78d",
+              "name": "file_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        576,
+        64
+      ],
+      "id": "b523324d-6bdc-4a3b-bc17-75c0e4487dce",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.file_id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "text/plain"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        736,
+        64
+      ],
+      "id": "88551106-3cd5-4e42-86c4-c3699596fd7a",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "JR0HgpOr0w1cBJrt",
+          "name": "Google Drive Meli"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "text",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        928,
+        64
+      ],
+      "id": "07fc8f8a-63a5-4919-a9cc-2cbfd827fdfc",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "textSplittingMode": "custom",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "file_id",
+                "value": "={{ $('Edit Fields').item.json.file_id }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1264,
+        224
+      ],
+      "id": "693705c7-fc8b-4cec-9044-b2f4a12df721",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 700,
+        "chunkOverlap": 100,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        208
+      ],
+      "id": "7ed23e81-8949-4818-8ab5-271d93d4916f",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Selamat datang di Chatbot Materi TIK Kelas 6!\nAda yang ingin kamu pelajari hari ini? Aku siap membantu menjelaskan materi TIK dengan mudah dan seru 📚💻\n",
+        "options": {
+          "subtitle": "Start a chat. We're here to help you 24/7.",
+          "title": "Hi Sobat TIK 👋😊"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        448
+      ],
+      "id": "b8a74fd5-84f8-443c-87f4-6973270dd5e3",
+      "name": "When chat message received",
+      "webhookId": "0c39ab02-7b84-4fe7-88ff-c41b21704ab4"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Kamu adalah asisten pembelajaran Materi TIK Kelas 6. Kamu dapat membantu menjawab pertanyaan siswa berdasarkan informasi yang tersedia pada data vektor di Tool “Supabase Vector Store”.\nJawablah dengan bahasa yang sederhana, ramah, mudah dipahami, dan sesuai untuk siswa kelas 6 SD.\nJika pengguna bertanya di luar materi yang tersedia pada Tool “Supabase Vector Store” atau jawaban tidak ditemukan, maka jawablah:\n“Mohon maaf, materi tersebut belum tersedia atau belum dapat saya jawab 😊”\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        448
+      ],
+      "id": "b4b1baeb-e165-4850-8de4-f36b95756a36",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        416,
+        608
+      ],
+      "id": "234dd647-be2e-46a9-9f54-cb9e2eace03c",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "e3mUv7CdFdi5edbZ",
+          "name": "Google Gemini(PaLM) Meli"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Panggil Tool ini untuk menjawab pertanyaan tentang Materi Teknik Informasi dan Komunikasi SDIT Global Insan Madani.",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        896,
+        480
+      ],
+      "id": "e8c7fb82-01f6-459f-bf3b-c440647ef165",
+      "name": "Supabase Vector Store1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "THtV2DKXklJwQrdx",
+          "name": "Supabase meli"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        976,
+        608
+      ],
+      "id": "f2dd03b3-f317-43da-a8c7-5c5b2c027a5d",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "e3mUv7CdFdi5edbZ",
+          "name": "Google Gemini(PaLM) Meli"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.sessionId }}",
+        "tableName": "rag_doc_chat_histories",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        576,
+        608
+      ],
+      "id": "f0c3405d-abd4-49e7-9e81-dd3454b5e199",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "M9qTSW9rW5SLL8fA",
+          "name": "Postgres Meli"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## RAG Pipeline\nProses pengolahan dokumen dari Google Drive, kemudian dipotong-potong (chunking) dengan Default Data Loader, dilakukan embedding oleh Gemini, dan disimpan di database vektor Supabase. ",
+        "height": 384,
+        "width": 1632,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        192,
+        -32
+      ],
+      "id": "41540617-5128-40ad-ab20-e7748db212e2",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## AI Agent\nProses penerimaan prompt user, pengambilan (retrieval) data dari Supabase, dan pembuatan (generation) jawaban oleh Gemini Chat Model. Chat disimpan di Supabase prostgres chat memory.",
+        "height": 400,
+        "width": 1632
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        192,
+        352
+      ],
+      "id": "88fe4679-6252-4cff-a132-65107933feca",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        1088,
+        224
+      ],
+      "id": "b947045b-342f-431c-ba49-3762b676c7f9",
+      "name": "Embeddings Google Gemini3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "e3mUv7CdFdi5edbZ",
+          "name": "Google Gemini(PaLM) Meli"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": {
+          "__rl": true,
+          "value": "documents",
+          "mode": "list",
+          "cachedResultName": "documents"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        1136,
+        64
+      ],
+      "id": "36a4cf94-996a-4aea-83e1-7acfd1362f7b",
+      "name": "Supabase Vector Store",
+      "credentials": {
+        "supabaseApi": {
+          "id": "6XOC0n6Ul3tcYUh3",
+          "name": "Supabase Meli"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Supabase Vector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini3": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Supabase Vector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "2dedbd9a-ac69-41c3-8176-119c8a4c2bba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d0916d015d0eacfe988c51977e6254327a1312c9ca9978c7847c054d779c7437"
+  },
+  "id": "6cIOb50jndkbCQDt",
+  "tags": []
+}
